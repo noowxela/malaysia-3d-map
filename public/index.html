@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>全马来西亚立体地图</title>
+<meta name="description" content="全马来西亚的立体地图：先看全国，点一个州属就只看那个州，再放大看楼、路、火车、河流和步道。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="./fonts/fonts.css"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./all.css"></head><body class="over">
+<canvas id="map" tabindex="0" aria-label="立体地图，拖动可以移动，滚轮或双指可以缩放"></canvas>
+<div id="labels" aria-hidden="true"></div><i id="pin" hidden></i>
+<header><h1>Malaysia<span></span></h1><div id="where"><button id="home" type="button">‹ 全国</button><select id="pick" aria-label="换一个州"></select></div>
+<div id="find"><input id="q" type="search" placeholder="搜索大楼、道路、车站、地名" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="list" aria-label="搜索"><div id="list" role="listbox" hidden></div></div>
+<nav id="go" aria-label="地标"></nav></header>
+<section id="card" hidden aria-live="polite"><div><b id="cn"></b><span id="ck"></span></div><button id="cx" type="button" aria-label="关闭">×</button></section>
+<button id="split" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="m12 2.5 9 4.5-9 4.5L3 7zM3 12l9 4.5 9-4.5M3 17l9 4.5 9-4.5"/></svg>拆开看</button>
+<div id="tools"><button id="in" type="button" aria-label="放大">+</button><button id="out" type="button" aria-label="缩小">−</button><button id="share" type="button" aria-label="分享和打印"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 12v7.5h14V12"/></svg></button></div>
+<div id="bar" hidden></div><p id="msg" role="status" hidden></p>
+<details id="src"><summary>数据来源</summary><p>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL)，Overture Maps（含 Microsoft、Google、Esri 建筑资料），楼高补充自 Google Open Buildings 2.5D (CC BY 4.0)。地表：© ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)。地形：produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. 楼高多数是估计值，外墙、树和车辆是示意。河流、轨道、渡轮和步道来自 OpenStreetMap，长度和沿路海拔是估计值。桥上轨道的高度是估的，列车照时间表的班数模拟，不是实时位置。步道有没有开放、要不要准证，上山前请先查。巴士和火车的班次来自 Prasarana、BAS.MY 和 KTMB，经 data.gov.my (CC BY 4.0)，是 2026 年 12 月的时间表，出门前请再查。怡保和芙蓉的巴士用 2026 年 6 月 4 日的版本，因为官方现在的档案里没有班次。ECRL 的班数来自 2026 年 12 月通车时的新闻。彭亨和沙巴没有公开的巴士时间表。</p></details>
+<p id="fail" hidden>这个浏览器打不开立体地图，请换新版 Chrome、Safari 或 Edge，并开启硬件加速。</p>
+<div id="over"><canvas id="om" role="img" aria-label="马来西亚立体图，柱子越高，那一带的建筑越多"></canvas>
+<header><div class="sign">MALAYSIA</div><p>点一个州属，只看那个州</p></header>
+<nav id="os" aria-label="州属"></nav><div id="oc" aria-live="polite"></div>
+<div id="osrc">© OpenStreetMap contributors (ODbL)，Overture Maps，Copernicus DEM</div></div>
+<script src="./regions.js"></script><script src="./shapes.js"></script>
+<script>for(const[k,r]of Object.entries(REGION.regions))document.querySelector('#pick').add(new Option(r.name,k))</script>
+<script type="module" src="./app.js"></script></body></html>

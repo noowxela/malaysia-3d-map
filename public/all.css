@@ -1,0 +1,26 @@
+#over{position:fixed;inset:0;z-index:5;background:#d3e2e1;transition:opacity .35s}#over.off{opacity:0;pointer-events:none}#om{position:absolute;inset:0;width:100%;height:100%}
+#os,#over header,#oc{transition:opacity .25s}body.leaving :is(#os,#over header,#oc){opacity:0;pointer-events:none}body.over>:not(#over,script,#fail,#msg,#here){visibility:hidden}
+#msg,#fail{z-index:6}
+#over header{display:flex;grid-template-columns:none;width:auto}
+#over header{position:fixed;left:16px;top:16px;right:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;pointer-events:none}
+#over .sign{margin:0;background:var(--sign);color:#fff;font-size:20px;font-weight:800;line-height:1;border-radius:8px;box-shadow:inset 0 0 0 2px var(--sign),inset 0 0 0 4px #fff;padding:0 18px;height:52px;display:flex;align-items:center;white-space:nowrap}
+#over header p{margin:0;font-size:16px}
+#os a{position:fixed;left:0;top:0;white-space:nowrap;height:40px;display:flex;align-items:center;padding:0 12px;background:var(--sign);color:#fff;text-decoration:none;font-size:16px;line-height:1;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--sign),inset 0 0 0 3px #fff}
+#os a:is(:hover,:focus-visible,.on){background:var(--yel);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--yel),inset 0 0 0 3px var(--ink);outline:0}
+#oc{position:fixed;left:16px;bottom:16px;max-width:min(420px,calc(100% - 32px));font-size:15px}#oc b{display:block;font-size:20px;line-height:1.25}
+#osrc{position:fixed;right:16px;bottom:12px;font-size:12px;font-weight:600;color:#3d504a;text-align:right;max-width:46%}
+@media(max-width:700px){#over header{left:10px;top:10px;right:10px}#over .sign{height:42px;font-size:17px;padding:0 14px}#over header p{font-size:14px}#os a{height:34px;font-size:14px;padding:0 9px}#oc{left:10px;bottom:46px;font-size:14px}#oc b{font-size:17px}#osrc{left:10px;right:10px;bottom:8px;max-width:none;text-align:left;font-size:11px}}
+
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;min-height:0}
+#where{display:flex;gap:8px;min-width:0}#where>*{height:52px;border:0;border-radius:8px;background:var(--sign);color:#fff;font:inherit;font-size:18px;box-shadow:inset 0 0 0 2px var(--sign),inset 0 0 0 4px #fff;padding:0 18px;cursor:pointer;white-space:nowrap}#where>:hover{background:#00573f}
+#where select{appearance:none;font-weight:800;padding-right:38px;background:var(--sign) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E") no-repeat right 16px center;min-width:0;text-overflow:ellipsis}#where select option{background:#fff;color:var(--ink)}:is(#where>*):focus-visible{outline:3px solid var(--yel)}
+@media(max-width:700px){#where>*{height:42px;font-size:16px;padding:0 13px}#where select{padding-right:34px;background-position:right 13px center}#go{top:104px}}
+
+/* opening a state: the ground takes the colour of the map, a light passes over the shape until the map is there */
+#over{transition:opacity .35s,background .8s}body.leaving #over{background:#ece6d8}
+#light{position:absolute;overflow:hidden;mask-size:100% 100%;-webkit-mask-size:100% 100%;pointer-events:none}#light[hidden]{display:none}
+#light i{position:absolute;inset:0;background:linear-gradient(105deg,#fff0 35%,#fff9 50%,#fff0 65%);animation:pass 1.5s linear infinite}@keyframes pass{from{transform:translateX(-75%)}to{transform:translateX(75%)}}
+@media(prefers-reduced-motion:reduce){#light i{animation:none;opacity:.35;background:#fff}}
+
+#me0{position:fixed;right:16px;top:16px;height:52px;padding:0 17px 0 13px;display:flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;transition:opacity .25s}#me0:hover{background:#e3f1ea}body.leaving #me0{opacity:0;pointer-events:none}
+@media(max-width:700px){#me0{right:10px;top:auto;bottom:44px;height:46px;padding:0 12px 0 9px;font-size:15px}}
