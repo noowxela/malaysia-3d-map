@@ -29,15 +29,37 @@ const CONFIG = {
   settle: 2500,
   scenarios: [
     {
-      name: 'kl-street',
-      path: '/#kl-v-315560-10170950-25000',
-      ready: async p => p.waitForFunction(() => window.REGION?.state?.key === 'kl' && window.REGION.state.ready > 0 && window.REGION.api.loading === 0, null, { timeout: 60000 }),
-      drive: async (p, h) => { await h.drag(p, 60, 20, 6); await h.drag(p, -60, -20, 6); },
+      name: 'pg-city',
+      path: '/#pg-v-541650-10033450-30000',
+      ready: async p => p.waitForFunction(() => window.REGION?.state?.key === 'pg' && window.REGION.state.live && window.REGION.state.exact === window.REGION.state.vis && window.REGION.api.loading === 0, null, { timeout: 60000 }),
+      visualDrive: async p => {
+        await p.evaluate(() => {
+          const a = window.REGION.api;
+          a.V.x -= 120 / a.V.s;
+          a.V.y += 60 / a.V.s;
+          a.wake();
+        });
+        await p.waitForTimeout(1200);
+        await p.waitForFunction(() => !window.REGION.state.live || (window.REGION.state.exact === window.REGION.state.vis && window.REGION.api.loading === 0), null, { timeout: 60000 });
+        await p.mouse.move(400, 250);
+      },
+      drive: async (p, h) => { await h.drag(p, 60, 20, 3); await h.drag(p, -60, -20, 3); },
     },
     {
       name: 'pg-overview',
       path: '/#pg',
       ready: async p => p.waitForFunction(() => window.REGION?.state?.key === 'pg' && document.querySelector('#over').hidden, null, { timeout: 60000 }),
+      visualDrive: async p => {
+        await p.evaluate(() => {
+          const a = window.REGION.api;
+          a.V.x -= 120 / a.V.s;
+          a.V.y += 60 / a.V.s;
+          a.wake();
+        });
+        await p.waitForTimeout(1200);
+        await p.waitForFunction(() => !window.REGION.state.live || (window.REGION.state.exact === window.REGION.state.vis && window.REGION.api.loading === 0), null, { timeout: 60000 });
+        await p.mouse.move(400, 250);
+      },
       drive: async (p, h) => { await h.drag(p, -100, 60, 8); await h.wheel(p, -400); await h.drag(p, 100, -60, 6); },
     },
   ],
@@ -529,7 +551,7 @@ async function main() {
               captured[label][sc.name + '-' + suffix] = file;
             };
             await capture('start');
-            await sc.drive(s.page, helpers(s.page));
+            await (sc.visualDrive || sc.drive)(s.page, helpers(s.page));
             await s.page.evaluate(() => { window.__bench.manual = false; });
             await capture('end');
             if (s.errors.length) console.log(label, sc.name, 'errors:', [...new Set(s.errors)].slice(0, 10));
@@ -551,7 +573,13 @@ async function main() {
       const order = baseDir ? (i % 2 === 0 ? ['base', 'current'] : ['current', 'base']) : ['current'];
       for (const sc of scenarios) {
         const seq = baseDir ? order : ['current'];
-        for (const label of seq) results.push(await runOne(browser, servers[label], sc, label));
+        for (const label of seq) {
+          results.push(await runOne(browser, servers[label], sc, label));
+          if (opt('json')) {
+            fs.mkdirSync(path.dirname(path.resolve(opt('json'))), { recursive: true });
+            fs.writeFileSync(opt('json'), JSON.stringify({ results }, null, 2));
+          }
+        }
       }
     }
     const summary = aggregate(results);
