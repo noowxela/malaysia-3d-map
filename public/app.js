@@ -66,7 +66,7 @@ void main(){vec3 c=vC,n=normalize(vN);float gloss=0.;
  c*=amb+vec3(1.04,.97,.84)*nl*sh*.82;c+=gloss*sh*smoothstep(.2,1.,nl);
  o=vec4(c,1);}`);
 const pBs=prog(BV+`void main(){vec3 s=shp(rot(aP+vec3(uO,0)));gl_Position=vec4(s,1);}`,`void main(){}`);
-const pG=prog(`layout(location=0)in vec2 aP;uniform vec4 uQ;uniform vec4 uT;out vec2 vT,vW;out vec3 vS;void main(){vec2 p=uQ.xy+aP*uQ.zw;vec3 r=rot(vec3(p+uO,0));gl_Position=proj(r);vS=shp(r);vT=uT.xy+aP*uT.zw;vW=p;}`,
+const pG=prog(`layout(location=0)in vec2 aP;uniform vec4 uQ;uniform vec4 uT;out vec2 vT,vW;out vec3 vS;void main(){vec2 p=uQ.xy+aP*uQ.zw;vec3 r=rot(vec3(p+uO,0));gl_Position=proj(r);gl_Position.z=gl_Position.w;vS=shp(r);vT=uT.xy+aP*uT.zw;vW=p;}`,
 `in vec2 vT,vW;in vec3 vS;uniform sampler2D uTex;out vec4 o;`+SHF+`float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec3 c=texture(uTex,vT).rgb;float f=clamp(1.-fwidth(vW.x)*.5,0.,1.);c*=1.+(hs(floor(vW*1.3))-.5)*.07*f+(hs(floor(vW/6.))-.5)*.05;c*=mix(vec3(.50,.55,.68),vec3(1.0),shade(vS,.0008));o=vec4(c,1);}`);
 const TV=`layout(location=0)in vec2 aP;layout(location=1)in vec2 aX;layout(location=2)in vec4 aI;`;
@@ -167,11 +167,17 @@ function draw(){
   const pl=live&&list.length===vis.length&&vis.length&&!R.bake&&list.every(c=>c.painted)?[]:picList();
   if(pl.length){common(pI,V);gl.bindVertexArray(vaoQ);for(const[l,i,j,x,y,w]of pl){const p=pic(l,i,j);if(!p.t)continue;gl.bindTexture(gl.TEXTURE_2D,p.t);gl.uniform4f(pI.u.uQ,x-V.x,y-V.y,w,w);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}
   if(live&&list.length){
-    common(pG,V);gl.bindVertexArray(vaoQ);const show=[];
-    for(const c of list){gl.uniform2fv(pG.u.uO,off(c,V));let all=true,any=false;for(const q of chunks(c)){let t=groundTex(c,q),T=t&&t.ok?t:null;if(!T){all=false;for(const a of texs.values())if(a.c===c&&inTex(a,q)&&(!T||a.S<T.S||a.px>T.px))T=a}
-        if(!T)continue;any=true;T.u=frame;gl.bindTexture(gl.TEXTURE_2D,T.t);gl.uniform4f(pG.u.uQ,q.x,q.y,q.S,q.S);gl.uniform4f(pG.u.uT,(q.x-T.x)/T.S,(q.y-T.y)/T.S,q.S/T.S,q.S/T.S);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}c.painted=all||c.painted&&any;c.exact=all;if(any||all)show.push(c)}
+    const show=[],ground=[];
+    for(const c of list){let all=true,any=false;for(const q of chunks(c)){let t=groundTex(c,q),T=t&&t.ok?t:null;if(!T){all=false;for(const a of texs.values())if(a.c===c&&inTex(a,q)&&(!T||a.S<T.S||a.px>T.px))T=a}
+        if(!T)continue;any=true;T.u=frame;ground.push(c,q,T)}c.painted=all||c.painted&&any;c.exact=all;if(any||all)show.push(c)}
+    // Opaque buildings first: the ground shader then only runs where the ground remains visible.
     gl.enable(gl.DEPTH_TEST);
     common(pB,V);for(const c of show){gl.uniform2fv(pB.u.uO,off(c,V));gl.bindVertexArray(c.vao);gl.drawElements(gl.TRIANGLES,c.n,gl.UNSIGNED_INT,0)}
+    gl.depthFunc(gl.LEQUAL);gl.depthMask(false);
+    common(pG,V);gl.bindVertexArray(vaoQ);let last=null;
+    for(let g=0;g<ground.length;g+=3){const c=ground[g],q=ground[g+1],T=ground[g+2];if(c!==last){gl.uniform2fv(pG.u.uO,off(c,V));last=c}
+      gl.bindTexture(gl.TEXTURE_2D,T.t);gl.uniform4f(pG.u.uQ,q.x,q.y,q.S,q.S);gl.uniform4f(pG.u.uT,(q.x-T.x)/T.S,(q.y-T.y)/T.S,q.S/T.S,q.S/T.S);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+    gl.depthFunc(gl.LESS);gl.depthMask(true);
     if(V.s*D>.9&&!R.bake)drawCars(show);if(!R.bake)R.trains?.draw3();
     common(pT,V);gl.bindTexture(gl.TEXTURE_2D,treeTex);for(const c of show){const t=fine()?c.fi:c.co;gl.uniform2fv(pT.u.uO,off(c,V));gl.bindVertexArray(t.v);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,t.n)}
   }

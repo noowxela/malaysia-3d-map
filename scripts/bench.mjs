@@ -30,9 +30,9 @@ const CONFIG = {
   scenarios: [
     {
       name: 'kl-street',
-      path: '/#kl-v-315560-10170950-62000',
-      ready: async p => p.waitForFunction(() => window.REGION?.state?.key === 'kl' && window.REGION.state.ready > 0, null, { timeout: 60000 }),
-      drive: async (p, h) => { await h.drag(p, 80, 30, 6); await h.wheel(p, -120); await h.drag(p, -80, -30, 6); },
+      path: '/#kl-v-315560-10170950-25000',
+      ready: async p => p.waitForFunction(() => window.REGION?.state?.key === 'kl' && window.REGION.state.ready > 0 && window.REGION.api.loading === 0, null, { timeout: 60000 }),
+      drive: async (p, h) => { await h.drag(p, 60, 20, 6); await h.drag(p, -60, -20, 6); },
     },
     {
       name: 'pg-overview',
